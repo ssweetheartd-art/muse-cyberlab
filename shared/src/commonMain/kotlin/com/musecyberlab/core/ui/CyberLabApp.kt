@@ -39,6 +39,7 @@ import com.musecyberlab.core.nav.Navigator
 import com.musecyberlab.core.ble.BleDevice
 import com.musecyberlab.core.ble.BleUiState
 import com.musecyberlab.core.ir.IrSendResult
+import com.musecyberlab.core.model.ActivityEntry
 import com.musecyberlab.core.net.DnsResult
 import com.musecyberlab.core.net.NetUiState
 import com.musecyberlab.core.net.PingResult
@@ -76,7 +77,9 @@ fun CyberLabApp(
     usbDevices: List<UsbDeviceInfo> = emptyList(),
     usbPermissionEvent: String? = null,
     onUsbRefresh: () -> Unit = {},
-    onUsbRequestPermission: (deviceName: String) -> Unit = {}
+    onUsbRequestPermission: (deviceName: String) -> Unit = {},
+    activityEntries: List<ActivityEntry> = emptyList(),
+    onClearActivity: () -> Unit = {}
 ) {
     val navigator = remember { Navigator() }
     var current by remember { mutableStateOf<Destination>(Destination.Dashboard) }
@@ -145,6 +148,13 @@ fun CyberLabApp(
                             permissionEvent = usbPermissionEvent,
                             onRefresh = onUsbRefresh,
                             onRequestPermission = onUsbRequestPermission,
+                            onBack = { if (navigator.back()) sync() }
+                        )
+                    } else if (module.id == "activity") {
+                        ActivityScreen(
+                            module = module,
+                            entries = activityEntries,
+                            onClear = onClearActivity,
                             onBack = { if (navigator.back()) sync() }
                         )
                     } else {
