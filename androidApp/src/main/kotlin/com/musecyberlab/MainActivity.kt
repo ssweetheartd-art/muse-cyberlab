@@ -9,6 +9,7 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var nfcController: AndroidNfcController
     private lateinit var bleController: AndroidBleController
+    private lateinit var netController: AndroidNetworkController
 
     private val blePermissionLauncher = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()
@@ -23,6 +24,7 @@ class MainActivity : ComponentActivity() {
         val reports = AndroidCapabilityProbe(applicationContext).probe()
         nfcController = AndroidNfcController(this)
         bleController = AndroidBleController(applicationContext)
+        netController = AndroidNetworkController(applicationContext)
         setContent {
             CyberLabApp(
                 reports = reports,
@@ -34,7 +36,12 @@ class MainActivity : ComponentActivity() {
                 onBleStop = { bleController.stopScan() },
                 onBlePermission = {
                     blePermissionLauncher.launch(bleController.requiredPermissions())
-                }
+                },
+                netState = netController.uiState,
+                gatewayPing = netController.gatewayPing,
+                dnsCheck = netController.dnsCheck,
+                netChecksRunning = netController.checksRunning,
+                onRunNetChecks = { netController.runChecks() }
             )
         }
     }
@@ -43,6 +50,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         if (::nfcController.isInitialized) nfcController.start()
         if (::bleController.isInitialized) bleController.refresh()
+        if (::netController.isInitialized) netController.refresh()
     }
 
     override fun onPause() {
