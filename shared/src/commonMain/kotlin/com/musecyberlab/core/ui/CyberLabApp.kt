@@ -44,6 +44,8 @@ import com.musecyberlab.core.net.DnsResult
 import com.musecyberlab.core.net.NetUiState
 import com.musecyberlab.core.net.PingResult
 import com.musecyberlab.core.rfid.UidAnalysis
+import com.musecyberlab.core.term.TerminalContext
+import com.musecyberlab.core.files.AppFileEntry
 import com.musecyberlab.core.usb.UsbDeviceInfo
 import com.musecyberlab.core.nfc.NfcScan
 import com.musecyberlab.core.nfc.NfcUiState
@@ -81,7 +83,13 @@ fun CyberLabApp(
     onUsbRequestPermission: (deviceName: String) -> Unit = {},
     activityEntries: List<ActivityEntry> = emptyList(),
     onClearActivity: () -> Unit = {},
-    onRfidUidAnalysed: (UidAnalysis) -> Unit = {}
+    onRfidUidAnalysed: (UidAnalysis) -> Unit = {},
+    deviceInfo: List<Pair<String, String>> = emptyList(),
+    appFiles: List<AppFileEntry> = emptyList(),
+    filesStorageNote: String = "",
+    exportResult: String? = null,
+    onFilesRefresh: () -> Unit = {},
+    onExportActivity: () -> Unit = {}
 ) {
     val navigator = remember { Navigator() }
     var current by remember { mutableStateOf<Destination>(Destination.Dashboard) }
@@ -163,6 +171,22 @@ fun CyberLabApp(
                         RfidLabScreen(
                             module = module,
                             onUidAnalysed = onRfidUidAnalysed,
+                            onBack = { if (navigator.back()) sync() }
+                        )
+                    } else if (module.id == "terminal") {
+                        TerminalScreen(
+                            module = module,
+                            context = TerminalContext(reports, activityEntries, deviceInfo),
+                            onBack = { if (navigator.back()) sync() }
+                        )
+                    } else if (module.id == "files") {
+                        FileManagerScreen(
+                            module = module,
+                            files = appFiles,
+                            storageNote = filesStorageNote,
+                            exportResult = exportResult,
+                            onRefresh = onFilesRefresh,
+                            onExport = onExportActivity,
                             onBack = { if (navigator.back()) sync() }
                         )
                     } else {
