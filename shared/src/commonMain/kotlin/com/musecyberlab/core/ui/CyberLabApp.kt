@@ -36,14 +36,22 @@ import com.musecyberlab.core.model.LabModules
 import com.musecyberlab.core.model.ModuleStatus
 import com.musecyberlab.core.nav.Destination
 import com.musecyberlab.core.nav.Navigator
+import com.musecyberlab.core.nfc.NfcScan
+import com.musecyberlab.core.nfc.NfcUiState
 
 /**
  * Root of the shared UI: owns the [Navigator] and renders the dashboard or
  * the open module. Platform apps supply the live capability [reports] from
  * their own runtime probes — the UI never invents hardware state.
+ * The NFC Lab's live state arrives via [nfcState] / [nfcScans] from the
+ * platform reader; platforms without a reader keep the honest defaults.
  */
 @Composable
-fun CyberLabApp(reports: List<CapabilityReport>) {
+fun CyberLabApp(
+    reports: List<CapabilityReport>,
+    nfcState: NfcUiState = NfcUiState.Unavailable("This platform has no NFC reader in this build"),
+    nfcScans: List<NfcScan> = emptyList()
+) {
     val navigator = remember { Navigator() }
     var current by remember { mutableStateOf<Destination>(Destination.Dashboard) }
 
@@ -62,6 +70,14 @@ fun CyberLabApp(reports: List<CapabilityReport>) {
                     val module = LabModules.byId(dest.moduleId)
                     if (module == null) {
                         navigator.home(); sync()
+                    } else if (module.id == "nfc") {
+                        NfcLabScreen(
+                            module = module,
+                            reports = reports,
+                            state = nfcState,
+                            scans = nfcScans,
+                            onBack = { if (navigator.back()) sync() }
+                        )
                     } else {
                         ModuleScreen(
                             module = module,
