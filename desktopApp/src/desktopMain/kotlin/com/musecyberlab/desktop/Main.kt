@@ -21,6 +21,11 @@ fun main() {
                 onClearActivity = {
                     repository.clear()
                     entries.clear()
+                },
+                onRfidUidAnalysed = { analysis ->
+                    repository.record(analysis.toActivityEntry(0L, System.currentTimeMillis()))
+                    entries.clear()
+                    entries.addAll(repository.all())
                 }
             )
         }
