@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.musecyberlab.core.model.ActivityEntry
 import com.musecyberlab.core.nfc.NdefDecoder
 import com.musecyberlab.core.nfc.NdefRecordView
 import com.musecyberlab.core.nfc.NfcScan
@@ -28,7 +29,10 @@ import com.musecyberlab.core.nfc.NfcUiState
  * All decoding is delegated to the shared [NdefDecoder]; this class only
  * moves bytes from the Android APIs into plain models.
  */
-class AndroidNfcController(private val activity: Activity) {
+class AndroidNfcController(
+    private val activity: Activity,
+    private val onActivity: (ActivityEntry) -> Unit = {}
+) {
 
     private val adapter: NfcAdapter? = NfcAdapter.getDefaultAdapter(activity)
 
@@ -88,6 +92,7 @@ class AndroidNfcController(private val activity: Activity) {
             scans.clear()
             scans.addAll(scanLog.scans)
             uiState = NfcUiState.TagFound(scan)
+            onActivity(scan.toActivityEntry(0L))
         } catch (e: Exception) {
             uiState = NfcUiState.ReadError("The tag moved away or its data could not be read.")
         }
