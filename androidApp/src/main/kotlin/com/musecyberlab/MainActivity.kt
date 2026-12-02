@@ -3,6 +3,11 @@ package com.musecyberlab
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.mutableStateListOf
+import com.musecyberlab.core.data.ActivityRepository
+import com.musecyberlab.core.data.AndroidDriverFactory
+import com.musecyberlab.core.data.createDatabase
+import com.musecyberlab.core.model.ActivityEntry
 import com.musecyberlab.core.ui.CyberLabApp
 
 class MainActivity : ComponentActivity() {
@@ -12,6 +17,22 @@ class MainActivity : ComponentActivity() {
     private lateinit var netController: AndroidNetworkController
     private lateinit var irController: AndroidIrController
     private lateinit var usbController: AndroidUsbController
+    private lateinit var activityRepository: ActivityRepository
+    private val activityEntries = mutableStateListOf<ActivityEntry>()
+
+    private fun refreshActivity() {
+        if (::activityRepository.isInitialized) {
+            activityEntries.clear()
+            activityEntries.addAll(activityRepository.all())
+        }
+    }
+
+    private fun recordActivity(entry: ActivityEntry) {
+        if (::activityRepository.isInitialized) {
+            activityRepository.record(entry)
+            refreshActivity()
+        }
+    }
 
     private val blePermissionLauncher = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()
@@ -24,11 +45,14 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val reports = AndroidCapabilityProbe(applicationContext).probe()
-        nfcController = AndroidNfcController(this)
-        bleController = AndroidBleController(applicationContext)
-        netController = AndroidNetworkController(applicationContext)
-        irController = AndroidIrController(applicationContext)
-        usbController = AndroidUsbController(applicationContext)
+        activityRepository = ActivityRepository(createDatabase(AndroidDriverFactory(applicationContext)))
+        refreshActivity()
+        val sink: (ActivityEntry) -> Unit = { entry -> recordActivity(entry) }
+        nfcController = AndroidNfcController(this, sink)
+        bleController = AndroidBleController(applicationContext, sink)
+        netController = AndroidNetworkController(applicationContext, sink)
+        irController = AndroidIrController(applicationContext, sink)
+        usbController = AndroidUsbController(applicationContext, sink)
         setContent {
             CyberLabApp(
                 reports = reports,
@@ -56,7 +80,12 @@ class MainActivity : ComponentActivity() {
                 usbDevices = usbController.devices,
                 usbPermissionEvent = usbController.permissionEvent,
                 onUsbRefresh = { usbController.refresh() },
-                onUsbRequestPermission = { deviceName -> usbController.requestPermission(deviceName) }
+                onUsbRequestPermission = { deviceName -> usbController.requestPermission(deviceName) },
+                activityEntries = activityEntries,
+                onClearActivity = {
+                    activityRepository.clear()
+                    refreshActivity()
+                }
             )
         }
     }
