@@ -1,0 +1,24 @@
+CREATE TABLE activity (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    timestampMillis INTEGER NOT NULL,
+    moduleId TEXT NOT NULL,
+    title TEXT NOT NULL,
+    detail TEXT NOT NULL DEFAULT '',
+    simulated INTEGER NOT NULL DEFAULT 0
+);
+
+insert:
+INSERT INTO activity (timestampMillis, moduleId, title, detail, simulated)
+VALUES (?, ?, ?, ?, ?);
+
+selectAll:
+SELECT * FROM activity ORDER BY timestampMillis DESC, id DESC;
+
+selectByModule:
+SELECT * FROM activity WHERE moduleId = ? ORDER BY timestampMillis DESC, id DESC;
+
+countAll:
+SELECT COUNT(*) FROM activity;
+
+deleteAll:
+DELETE FROM activity;
