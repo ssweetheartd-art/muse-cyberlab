@@ -36,6 +36,8 @@ import com.musecyberlab.core.model.LabModules
 import com.musecyberlab.core.model.ModuleStatus
 import com.musecyberlab.core.nav.Destination
 import com.musecyberlab.core.nav.Navigator
+import com.musecyberlab.core.ble.BleDevice
+import com.musecyberlab.core.ble.BleUiState
 import com.musecyberlab.core.nfc.NfcScan
 import com.musecyberlab.core.nfc.NfcUiState
 
@@ -50,7 +52,12 @@ import com.musecyberlab.core.nfc.NfcUiState
 fun CyberLabApp(
     reports: List<CapabilityReport>,
     nfcState: NfcUiState = NfcUiState.Unavailable("This platform has no NFC reader in this build"),
-    nfcScans: List<NfcScan> = emptyList()
+    nfcScans: List<NfcScan> = emptyList(),
+    bleState: BleUiState = BleUiState.Unavailable("This platform has no Bluetooth scanner in this build"),
+    bleDevices: List<BleDevice> = emptyList(),
+    onBleStart: () -> Unit = {},
+    onBleStop: () -> Unit = {},
+    onBlePermission: () -> Unit = {}
 ) {
     val navigator = remember { Navigator() }
     var current by remember { mutableStateOf<Destination>(Destination.Dashboard) }
@@ -76,6 +83,17 @@ fun CyberLabApp(
                             reports = reports,
                             state = nfcState,
                             scans = nfcScans,
+                            onBack = { if (navigator.back()) sync() }
+                        )
+                    } else if (module.id == "bluetooth") {
+                        BluetoothLabScreen(
+                            module = module,
+                            reports = reports,
+                            state = bleState,
+                            devices = bleDevices,
+                            onStartScan = onBleStart,
+                            onStopScan = onBleStop,
+                            onRequestPermission = onBlePermission,
                             onBack = { if (navigator.back()) sync() }
                         )
                     } else {
