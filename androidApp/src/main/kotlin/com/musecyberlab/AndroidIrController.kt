@@ -5,6 +5,7 @@ import android.hardware.ConsumerIrManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.musecyberlab.core.model.ActivityEntry
 import com.musecyberlab.core.ir.IrSendResult
 import com.musecyberlab.core.ir.encodeFrame
 
@@ -18,7 +19,10 @@ import com.musecyberlab.core.ir.encodeFrame
  * checked against the emitter's own reported frequency ranges before
  * every send, and failures are reported, never hidden.
  */
-class AndroidIrController(context: Context) {
+class AndroidIrController(
+    context: Context,
+    private val onActivity: (ActivityEntry) -> Unit = {}
+) {
 
     private val manager: ConsumerIrManager? =
         context.getSystemService(Context.CONSUMER_IR_SERVICE) as? ConsumerIrManager
@@ -55,23 +59,21 @@ class AndroidIrController(context: Context) {
     fun transmit(protocol: String, address: Int, command: Int) {
         val frame = encodeFrame(protocol, address, command)
         val ir = manager
-        if (ir == null || !hasEmitter) {
-            lastResult = IrSendResult.Simulated(frame.description)
-            return
-        }
-        if (!carrierSupported(frame.carrierHz)) {
-            lastResult = IrSendResult.Failed(
+        val result: IrSendResult = when {
+            ir == null || !hasEmitter -> IrSendResult.Simulated(frame.description)
+            !carrierSupported(frame.carrierHz) -> IrSendResult.Failed(
                 frame.description,
                 "This emitter does not support a ${frame.carrierHz} Hz carrier."
             )
-            return
+            else -> try {
+                ir.transmit(frame.carrierHz, frame.pattern)
+                IrSendResult.Transmitted(frame.description)
+            } catch (e: Exception) {
+                IrSendResult.Failed(frame.description, e.message ?: "the system refused the transmission")
+            }
         }
-        lastResult = try {
-            ir.transmit(frame.carrierHz, frame.pattern)
-            IrSendResult.Transmitted(frame.description)
-        } catch (e: Exception) {
-            IrSendResult.Failed(frame.description, e.message ?: "the system refused the transmission")
-        }
+        lastResult = result
+        onActivity(result.toActivityEntry(0L, System.currentTimeMillis()))
     }
 
     fun refresh() {
