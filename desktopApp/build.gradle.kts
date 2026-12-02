@@ -25,9 +25,9 @@ compose.desktop {
     application {
         mainClass = "com.musecyberlab.desktop.MainKt"
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
+            targetFormats(TargetFormat.Msi)
             packageName = "MUSE CyberLab"
-            packageVersion = "0.1.0"
+            packageVersion = "1.0.0"
             description = "MUSE CyberLab — Explore. Analyze. Secure."
         }
     }
