@@ -109,3 +109,20 @@ Local git history: foundation committed on `main`
 branded home dashboard with capability status cards (REAL / SIMULATED /
 UNAVAILABLE), module navigation for all 11 labs, recent activity and
 quick access — shared Compose UI running on Android and Windows.
+
+## Addendum — GitHub + CI verification (2026-12-02)
+
+- Repository created by the owner: github.com/ssweetheartd-art/muse-cyberlab (public).
+  Foundation pushed file-by-file via the Contents API (the GitHub App lacks
+  Git Data API and Workflows permissions; the workflow file was created by
+  the owner in the web UI).
+- CI run #6 (commit 904f89d) — SUCCESS: shared module compile + 4 unit tests,
+  desktop compile, manual Android SDK install, Android debug APK build and
+  artifact upload all passed. Milestone 1 verification is complete.
+- Fixes found by CI on the way: (1) the setup-android action failed, replaced
+  by a manual SDK install in the workflow; (2) Compose Desktop 'Dmg' target
+  rejected package version 0.1.0 (MAJOR must be > 0) — desktop targets are
+  now MSI only, package version 1.0.0; (3) missing androidx.activity-compose
+  dependency in androidApp; (4) com.android.library must be declared in the
+  root build file (apply false) or Gradle rejects it in :shared because AGP
+  is already on the classpath via com.android.application.
