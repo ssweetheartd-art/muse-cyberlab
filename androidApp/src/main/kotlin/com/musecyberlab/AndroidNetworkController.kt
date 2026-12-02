@@ -8,6 +8,7 @@ import android.net.wifi.WifiManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.musecyberlab.core.model.ActivityEntry
 import com.musecyberlab.core.net.DnsResult
 import com.musecyberlab.core.net.NetUiState
 import com.musecyberlab.core.net.NetworkInfo
@@ -27,7 +28,10 @@ import kotlin.concurrent.thread
  * There is no scanning, no port probing, and no contact with any other
  * device on the network.
  */
-class AndroidNetworkController(private val context: Context) {
+class AndroidNetworkController(
+    private val context: Context,
+    private val onActivity: (ActivityEntry) -> Unit = {}
+) {
 
     private val connectivity =
         context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
@@ -127,6 +131,7 @@ class AndroidNetworkController(private val context: Context) {
             gatewayPing = pingGateway(info.gateway)
             dnsCheck = resolveDns("dns.google")
             checksRunning = false
+            onActivity(info.toActivityEntry(0L, System.currentTimeMillis()))
         }
     }
 
