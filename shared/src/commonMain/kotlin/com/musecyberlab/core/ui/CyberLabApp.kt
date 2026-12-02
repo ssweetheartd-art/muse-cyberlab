@@ -189,6 +189,16 @@ fun CyberLabApp(
                             onExport = onExportActivity,
                             onBack = { if (navigator.back()) sync() }
                         )
+                    } else if (module.id == "subghz") {
+                        SubGhzLabScreen(
+                            module = module,
+                            onBack = { if (navigator.back()) sync() }
+                        )
+                    } else if (module.id == "gpio") {
+                        GpioLabScreen(
+                            module = module,
+                            onBack = { if (navigator.back()) sync() }
+                        )
                     } else {
                         ModuleScreen(
                             module = module,
