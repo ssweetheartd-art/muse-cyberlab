@@ -42,6 +42,7 @@ import com.musecyberlab.core.ir.IrSendResult
 import com.musecyberlab.core.net.DnsResult
 import com.musecyberlab.core.net.NetUiState
 import com.musecyberlab.core.net.PingResult
+import com.musecyberlab.core.usb.UsbDeviceInfo
 import com.musecyberlab.core.nfc.NfcScan
 import com.musecyberlab.core.nfc.NfcUiState
 
@@ -70,7 +71,12 @@ fun CyberLabApp(
     irHasEmitter: Boolean = false,
     irCarrierNote: String = "",
     irLastResult: IrSendResult? = null,
-    onIrTransmit: (protocol: String, address: Int, command: Int) -> Unit = { _, _, _ -> }
+    onIrTransmit: (protocol: String, address: Int, command: Int) -> Unit = { _, _, _ -> },
+    usbHostSupported: Boolean = false,
+    usbDevices: List<UsbDeviceInfo> = emptyList(),
+    usbPermissionEvent: String? = null,
+    onUsbRefresh: () -> Unit = {},
+    onUsbRequestPermission: (deviceName: String) -> Unit = {}
 ) {
     val navigator = remember { Navigator() }
     var current by remember { mutableStateOf<Destination>(Destination.Dashboard) }
@@ -128,6 +134,17 @@ fun CyberLabApp(
                             carrierNote = irCarrierNote,
                             lastResult = irLastResult,
                             onTransmit = onIrTransmit,
+                            onBack = { if (navigator.back()) sync() }
+                        )
+                    } else if (module.id == "usb") {
+                        UsbLabScreen(
+                            module = module,
+                            reports = reports,
+                            hostSupported = usbHostSupported,
+                            devices = usbDevices,
+                            permissionEvent = usbPermissionEvent,
+                            onRefresh = onUsbRefresh,
+                            onRequestPermission = onUsbRequestPermission,
                             onBack = { if (navigator.back()) sync() }
                         )
                     } else {
