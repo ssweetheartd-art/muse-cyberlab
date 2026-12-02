@@ -38,6 +38,9 @@ import com.musecyberlab.core.nav.Destination
 import com.musecyberlab.core.nav.Navigator
 import com.musecyberlab.core.ble.BleDevice
 import com.musecyberlab.core.ble.BleUiState
+import com.musecyberlab.core.net.DnsResult
+import com.musecyberlab.core.net.NetUiState
+import com.musecyberlab.core.net.PingResult
 import com.musecyberlab.core.nfc.NfcScan
 import com.musecyberlab.core.nfc.NfcUiState
 
@@ -57,7 +60,12 @@ fun CyberLabApp(
     bleDevices: List<BleDevice> = emptyList(),
     onBleStart: () -> Unit = {},
     onBleStop: () -> Unit = {},
-    onBlePermission: () -> Unit = {}
+    onBlePermission: () -> Unit = {},
+    netState: NetUiState = NetUiState.NoConnection("This platform has no network diagnostics in this build"),
+    gatewayPing: PingResult? = null,
+    dnsCheck: DnsResult? = null,
+    netChecksRunning: Boolean = false,
+    onRunNetChecks: () -> Unit = {}
 ) {
     val navigator = remember { Navigator() }
     var current by remember { mutableStateOf<Destination>(Destination.Dashboard) }
@@ -94,6 +102,17 @@ fun CyberLabApp(
                             onStartScan = onBleStart,
                             onStopScan = onBleStop,
                             onRequestPermission = onBlePermission,
+                            onBack = { if (navigator.back()) sync() }
+                        )
+                    } else if (module.id == "network") {
+                        NetworkLabScreen(
+                            module = module,
+                            reports = reports,
+                            state = netState,
+                            gatewayPing = gatewayPing,
+                            dnsCheck = dnsCheck,
+                            checksRunning = netChecksRunning,
+                            onRunChecks = onRunNetChecks,
                             onBack = { if (navigator.back()) sync() }
                         )
                     } else {
