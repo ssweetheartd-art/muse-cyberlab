@@ -38,6 +38,7 @@ kotlin {
 
 dependencies {
     implementation(project(":shared"))
+    implementation(libs.androidx.activity.compose)
     implementation(compose.runtime)
     implementation(compose.foundation)
     implementation(compose.material3)
