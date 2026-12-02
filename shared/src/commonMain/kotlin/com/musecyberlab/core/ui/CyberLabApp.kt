@@ -43,6 +43,7 @@ import com.musecyberlab.core.model.ActivityEntry
 import com.musecyberlab.core.net.DnsResult
 import com.musecyberlab.core.net.NetUiState
 import com.musecyberlab.core.net.PingResult
+import com.musecyberlab.core.rfid.UidAnalysis
 import com.musecyberlab.core.usb.UsbDeviceInfo
 import com.musecyberlab.core.nfc.NfcScan
 import com.musecyberlab.core.nfc.NfcUiState
@@ -79,7 +80,8 @@ fun CyberLabApp(
     onUsbRefresh: () -> Unit = {},
     onUsbRequestPermission: (deviceName: String) -> Unit = {},
     activityEntries: List<ActivityEntry> = emptyList(),
-    onClearActivity: () -> Unit = {}
+    onClearActivity: () -> Unit = {},
+    onRfidUidAnalysed: (UidAnalysis) -> Unit = {}
 ) {
     val navigator = remember { Navigator() }
     var current by remember { mutableStateOf<Destination>(Destination.Dashboard) }
@@ -155,6 +157,12 @@ fun CyberLabApp(
                             module = module,
                             entries = activityEntries,
                             onClear = onClearActivity,
+                            onBack = { if (navigator.back()) sync() }
+                        )
+                    } else if (module.id == "rfid") {
+                        RfidLabScreen(
+                            module = module,
+                            onUidAnalysed = onRfidUidAnalysed,
                             onBack = { if (navigator.back()) sync() }
                         )
                     } else {
