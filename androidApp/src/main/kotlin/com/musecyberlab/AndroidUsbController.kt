@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import com.musecyberlab.core.model.ActivityEntry
 import com.musecyberlab.core.usb.UsbDeviceInfo
 import com.musecyberlab.core.usb.UsbInterfaceInfo
 
@@ -26,7 +27,10 @@ import com.musecyberlab.core.usb.UsbInterfaceInfo
  * the user asks. It never opens a device connection and never transfers
  * data — that boundary is deliberate for this milestone.
  */
-class AndroidUsbController(private val context: Context) {
+class AndroidUsbController(
+    private val context: Context,
+    private val onActivity: (ActivityEntry) -> Unit = {}
+) {
 
     private val manager: UsbManager? =
         context.getSystemService(Context.USB_SERVICE) as? UsbManager
@@ -51,9 +55,27 @@ class AndroidUsbController(private val context: Context) {
                     } else {
                         "Permission denied for $name — the device stays closed to this app."
                     }
+                    onActivity(
+                        ActivityEntry(
+                            id = 0L,
+                            timestampMillis = System.currentTimeMillis(),
+                            moduleId = "usb",
+                            title = if (granted) "USB permission granted" else "USB permission denied",
+                            detail = name
+                        )
+                    )
                     refresh()
                 }
-                UsbManager.ACTION_USB_DEVICE_ATTACHED,
+                UsbManager.ACTION_USB_DEVICE_ATTACHED -> {
+                    intent.usbDeviceExtra()?.let { device ->
+                        val usb = manager
+                        onActivity(
+                            mapDevice(device, usb?.hasPermission(device) ?: false)
+                                .toActivityEntry(0L, System.currentTimeMillis())
+                        )
+                    }
+                    refresh()
+                }
                 UsbManager.ACTION_USB_DEVICE_DETACHED -> refresh()
             }
         }
