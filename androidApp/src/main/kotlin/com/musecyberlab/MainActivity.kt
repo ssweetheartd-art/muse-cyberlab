@@ -85,6 +85,9 @@ class MainActivity : ComponentActivity() {
                 onClearActivity = {
                     activityRepository.clear()
                     refreshActivity()
+                },
+                onRfidUidAnalysed = { analysis ->
+                    recordActivity(analysis.toActivityEntry(0L, System.currentTimeMillis()))
                 }
             )
         }
