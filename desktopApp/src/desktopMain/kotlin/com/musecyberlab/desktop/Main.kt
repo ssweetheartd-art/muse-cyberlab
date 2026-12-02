@@ -12,6 +12,7 @@ import com.musecyberlab.core.ui.CyberLabApp
 
 fun main() {
     val repository = ActivityRepository(createDatabase(DesktopDriverFactory()))
+    val fileController = DesktopFileController()
     val entries = mutableStateListOf<ActivityEntry>().apply { addAll(repository.all()) }
     application {
         Window(onCloseRequest = ::exitApplication, title = "${AppInfo.NAME} — ${AppInfo.TAGLINE}") {
@@ -26,7 +27,18 @@ fun main() {
                     repository.record(analysis.toActivityEntry(0L, System.currentTimeMillis()))
                     entries.clear()
                     entries.addAll(repository.all())
-                }
+                },
+                deviceInfo = listOf(
+                    "Operating system" to System.getProperty("os.name"),
+                    "OS version" to System.getProperty("os.version"),
+                    "Architecture" to System.getProperty("os.arch"),
+                    "Java version" to System.getProperty("java.version")
+                ),
+                appFiles = fileController.entries,
+                filesStorageNote = fileController.storageNote,
+                exportResult = fileController.exportResult,
+                onFilesRefresh = { fileController.refresh() },
+                onExportActivity = { fileController.exportReport(repository.all()) }
             )
         }
     }
