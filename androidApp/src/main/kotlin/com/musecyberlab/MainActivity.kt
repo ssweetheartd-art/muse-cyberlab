@@ -10,6 +10,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var nfcController: AndroidNfcController
     private lateinit var bleController: AndroidBleController
     private lateinit var netController: AndroidNetworkController
+    private lateinit var irController: AndroidIrController
 
     private val blePermissionLauncher = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()
@@ -25,6 +26,7 @@ class MainActivity : ComponentActivity() {
         nfcController = AndroidNfcController(this)
         bleController = AndroidBleController(applicationContext)
         netController = AndroidNetworkController(applicationContext)
+        irController = AndroidIrController(applicationContext)
         setContent {
             CyberLabApp(
                 reports = reports,
@@ -41,7 +43,13 @@ class MainActivity : ComponentActivity() {
                 gatewayPing = netController.gatewayPing,
                 dnsCheck = netController.dnsCheck,
                 netChecksRunning = netController.checksRunning,
-                onRunNetChecks = { netController.runChecks() }
+                onRunNetChecks = { netController.runChecks() },
+                irHasEmitter = irController.hasEmitter,
+                irCarrierNote = irController.carrierNote,
+                irLastResult = irController.lastResult,
+                onIrTransmit = { protocol, address, command ->
+                    irController.transmit(protocol, address, command)
+                }
             )
         }
     }
