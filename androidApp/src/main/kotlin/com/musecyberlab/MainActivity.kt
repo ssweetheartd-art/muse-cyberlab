@@ -17,6 +17,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var netController: AndroidNetworkController
     private lateinit var irController: AndroidIrController
     private lateinit var usbController: AndroidUsbController
+    private lateinit var fileController: AndroidFileController
     private lateinit var activityRepository: ActivityRepository
     private val activityEntries = mutableStateListOf<ActivityEntry>()
 
@@ -53,6 +54,7 @@ class MainActivity : ComponentActivity() {
         netController = AndroidNetworkController(applicationContext, sink)
         irController = AndroidIrController(applicationContext, sink)
         usbController = AndroidUsbController(applicationContext, sink)
+        fileController = AndroidFileController(applicationContext)
         setContent {
             CyberLabApp(
                 reports = reports,
@@ -88,7 +90,19 @@ class MainActivity : ComponentActivity() {
                 },
                 onRfidUidAnalysed = { analysis ->
                     recordActivity(analysis.toActivityEntry(0L, System.currentTimeMillis()))
-                }
+                },
+                deviceInfo = listOf(
+                    "Manufacturer" to android.os.Build.MANUFACTURER,
+                    "Model" to android.os.Build.MODEL,
+                    "Device" to android.os.Build.DEVICE,
+                    "Android version" to android.os.Build.VERSION.RELEASE,
+                    "API level" to android.os.Build.VERSION.SDK_INT.toString()
+                ),
+                appFiles = fileController.entries,
+                filesStorageNote = fileController.storageNote,
+                exportResult = fileController.exportResult,
+                onFilesRefresh = { fileController.refresh() },
+                onExportActivity = { fileController.exportReport(activityRepository.all()) }
             )
         }
     }
