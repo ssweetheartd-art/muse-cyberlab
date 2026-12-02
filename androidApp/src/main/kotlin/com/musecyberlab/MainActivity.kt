@@ -8,16 +8,33 @@ import com.musecyberlab.core.ui.CyberLabApp
 class MainActivity : ComponentActivity() {
 
     private lateinit var nfcController: AndroidNfcController
+    private lateinit var bleController: AndroidBleController
+
+    private val blePermissionLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        if (::bleController.isInitialized) {
+            bleController.onPermissionResult(results.values.all { it })
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val reports = AndroidCapabilityProbe(applicationContext).probe()
         nfcController = AndroidNfcController(this)
+        bleController = AndroidBleController(applicationContext)
         setContent {
             CyberLabApp(
                 reports = reports,
                 nfcState = nfcController.uiState,
-                nfcScans = nfcController.scans
+                nfcScans = nfcController.scans,
+                bleState = bleController.uiState,
+                bleDevices = bleController.devices,
+                onBleStart = { bleController.startScan() },
+                onBleStop = { bleController.stopScan() },
+                onBlePermission = {
+                    blePermissionLauncher.launch(bleController.requiredPermissions())
+                }
             )
         }
     }
@@ -25,10 +42,12 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         if (::nfcController.isInitialized) nfcController.start()
+        if (::bleController.isInitialized) bleController.refresh()
     }
 
     override fun onPause() {
         if (::nfcController.isInitialized) nfcController.stop()
+        if (::bleController.isInitialized) bleController.stopScan()
         super.onPause()
     }
 }
