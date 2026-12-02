@@ -38,6 +38,7 @@ import com.musecyberlab.core.nav.Destination
 import com.musecyberlab.core.nav.Navigator
 import com.musecyberlab.core.ble.BleDevice
 import com.musecyberlab.core.ble.BleUiState
+import com.musecyberlab.core.ir.IrSendResult
 import com.musecyberlab.core.net.DnsResult
 import com.musecyberlab.core.net.NetUiState
 import com.musecyberlab.core.net.PingResult
@@ -65,7 +66,11 @@ fun CyberLabApp(
     gatewayPing: PingResult? = null,
     dnsCheck: DnsResult? = null,
     netChecksRunning: Boolean = false,
-    onRunNetChecks: () -> Unit = {}
+    onRunNetChecks: () -> Unit = {},
+    irHasEmitter: Boolean = false,
+    irCarrierNote: String = "",
+    irLastResult: IrSendResult? = null,
+    onIrTransmit: (protocol: String, address: Int, command: Int) -> Unit = { _, _, _ -> }
 ) {
     val navigator = remember { Navigator() }
     var current by remember { mutableStateOf<Destination>(Destination.Dashboard) }
@@ -113,6 +118,16 @@ fun CyberLabApp(
                             dnsCheck = dnsCheck,
                             checksRunning = netChecksRunning,
                             onRunChecks = onRunNetChecks,
+                            onBack = { if (navigator.back()) sync() }
+                        )
+                    } else if (module.id == "infrared") {
+                        InfraredLabScreen(
+                            module = module,
+                            reports = reports,
+                            hasEmitter = irHasEmitter,
+                            carrierNote = irCarrierNote,
+                            lastResult = irLastResult,
+                            onTransmit = onIrTransmit,
                             onBack = { if (navigator.back()) sync() }
                         )
                     } else {
