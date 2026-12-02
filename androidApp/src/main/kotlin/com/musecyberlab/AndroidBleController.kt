@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import com.musecyberlab.core.model.ActivityEntry
 import com.musecyberlab.core.ble.BleDevice
 import com.musecyberlab.core.ble.BleDeviceRegistry
 import com.musecyberlab.core.ble.BleUiState
@@ -32,7 +33,10 @@ import com.musecyberlab.core.ble.BleUiState
  * neverForLocation — scan results are never used to derive location);
  * Android 11 and below require ACCESS_FINE_LOCATION for BLE results.
  */
-class AndroidBleController(private val context: Context) {
+class AndroidBleController(
+    private val context: Context,
+    private val onActivity: (ActivityEntry) -> Unit = {}
+) {
 
     private val manager: BluetoothManager? =
         context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
@@ -116,6 +120,9 @@ class AndroidBleController(private val context: Context) {
     }
 
     fun stopScan() {
+        if (scanning && registry.size > 0) {
+            onActivity(registry.sessionEntry(0L, System.currentTimeMillis()))
+        }
         if (scanning) {
             try {
                 scanner?.stopScan(scanCallback)
