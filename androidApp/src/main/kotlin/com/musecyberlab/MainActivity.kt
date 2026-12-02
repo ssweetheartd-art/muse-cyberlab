@@ -11,6 +11,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var bleController: AndroidBleController
     private lateinit var netController: AndroidNetworkController
     private lateinit var irController: AndroidIrController
+    private lateinit var usbController: AndroidUsbController
 
     private val blePermissionLauncher = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()
@@ -27,6 +28,7 @@ class MainActivity : ComponentActivity() {
         bleController = AndroidBleController(applicationContext)
         netController = AndroidNetworkController(applicationContext)
         irController = AndroidIrController(applicationContext)
+        usbController = AndroidUsbController(applicationContext)
         setContent {
             CyberLabApp(
                 reports = reports,
@@ -49,7 +51,12 @@ class MainActivity : ComponentActivity() {
                 irLastResult = irController.lastResult,
                 onIrTransmit = { protocol, address, command ->
                     irController.transmit(protocol, address, command)
-                }
+                },
+                usbHostSupported = usbController.hostSupported,
+                usbDevices = usbController.devices,
+                usbPermissionEvent = usbController.permissionEvent,
+                onUsbRefresh = { usbController.refresh() },
+                onUsbRequestPermission = { deviceName -> usbController.requestPermission(deviceName) }
             )
         }
     }
@@ -65,5 +72,10 @@ class MainActivity : ComponentActivity() {
         if (::nfcController.isInitialized) nfcController.stop()
         if (::bleController.isInitialized) bleController.stopScan()
         super.onPause()
+    }
+
+    override fun onDestroy() {
+        if (::usbController.isInitialized) usbController.close()
+        super.onDestroy()
     }
 }
